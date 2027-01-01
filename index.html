@@ -160,10 +160,33 @@ footer{color:var(--muted);padding-block:0 96px}
 footer .wrap{padding-top:24px;display:flex;flex-wrap:wrap;gap:10px 26px}
 footer p{margin-right:auto}
 
-/* WhatsApp button */
-.wa{position:fixed;right:18px;bottom:18px;z-index:15;width:58px;height:58px;border-radius:50%;background:#0f7a43;display:grid;place-items:center;border:3px solid var(--bg)}
-.wa:hover{background:#0b6336}
-.wa svg{width:30px;height:30px}
+/* Questions chat box */
+.chat-btn{position:fixed;right:18px;bottom:18px;z-index:16;min-height:56px;padding:6px 20px 6px 16px;display:flex;align-items:center;gap:10px;border:3px solid #fff;border-radius:22px;background:#5a2ee6;color:#fff;font-family:var(--display);font-weight:600;font-size:1rem;cursor:pointer;box-shadow:0 8px 24px #1b123840;transition:transform .15s}
+.chat-btn:active{transform:scale(.96)}
+.chat-btn svg{width:26px;height:26px;flex:none}
+.chat{position:fixed;right:18px;bottom:88px;z-index:22;width:min(340px,calc(100vw - 72px));height:min(500px,calc(100vh - 190px));height:min(500px,calc(100dvh - 190px));display:flex;flex-direction:column;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 20px 60px #1b123855;font-size:1.05rem;line-height:1.42}
+.chat[hidden]{display:none}
+.chat-top{display:flex;align-items:center;gap:12px;background:#5a2ee6;color:#fff;padding:10px 8px 10px 14px}
+.chat-top img{width:42px;height:42px;border-radius:50%}
+.chat-top h2{flex:1;font-size:1.05rem;letter-spacing:0;line-height:1.2}
+.chat-x{width:44px;height:44px;border:0;border-radius:14px;background:none;color:#fff;cursor:pointer;display:grid;place-items:center}
+.chat-x svg{width:22px;height:22px}
+.chat-top :focus-visible{outline-color:#fff;outline-offset:-4px}
+.chat-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px 18px 18px 5px;background:var(--panel);overflow-wrap:anywhere;white-space:pre-line}
+.msg.me{align-self:flex-end;background:#5a2ee6;color:#fff;border-radius:18px 18px 5px 18px}
+.msg a{display:block;margin-top:8px;color:#4a1fd0;font-weight:650;text-underline-offset:3px}
+.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-.15em;background:#5a2ee6;animation:blink .8s steps(2) infinite}
+.dots{display:flex;gap:5px;padding:15px 16px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#7f62d8;animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.asks{display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:100%;margin-top:6px}
+.asks button{max-width:92%;min-height:44px;padding:8px 14px;border:0;border-radius:16px;background:#e2d8ff;color:#31129c;font:inherit;font-weight:650;line-height:1.3;text-align:left;cursor:pointer}
+.asks button:hover{background:#cdbdff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-height:480px){.chat{bottom:10px;height:calc(100vh - 20px);height:calc(100dvh - 20px)}}
+@keyframes dot{30%{transform:translateY(-5px)}60%{transform:none}}
+@keyframes blink{50%{opacity:0}}
 
 @media (max-width:900px){
   .menu{display:block}
@@ -237,7 +260,6 @@ footer p{margin-right:auto}
 .anim .hero p{animation:up .7s .34s ease-out both}
 .anim .hero .actions{animation:up .7s .46s ease-out both}
 .anim .portrait{animation:open 1s .15s cubic-bezier(.2,.8,.2,1) both}
-.anim .wa::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #2fc47a;animation:ring 2.6s ease-out infinite;pointer-events:none}
 /* Scroll reveals: text rises, photos slide in from the side, posters open up */
 .anim [data-in]{opacity:0;transition:opacity .7s ease-out,translate .8s cubic-bezier(.2,.8,.2,1),scale .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
 .anim [data-in=up]{translate:0 34px}
@@ -255,7 +277,6 @@ footer p{margin-right:auto}
 @keyframes open{from{opacity:0;clip-path:inset(100% 0 0 0 round 32px)}to{opacity:1;clip-path:inset(0 0 0 0 round 32px)}}
 @keyframes float{50%{transform:translateY(-9px)}}
 @keyframes drift{to{transform:translate(-160px,90px) scale(1.15)}}
-@keyframes ring{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.65);opacity:0}}
 </style>
 </head>
 <body>
@@ -405,9 +426,12 @@ footer p{margin-right:auto}
   </div>
 </footer>
 
-<a class="wa" data-wa="Hi Ashiq, I have a question." href="https://wa.me/917417579983" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
-  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.4z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>
-</a>
+<button class="chat-btn" id="chatBtn" type="button" aria-expanded="false" aria-controls="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>Questions?</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
+  <div class="chat-top"><img src="data:image/webp;base64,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" width="112" height="112" alt=""><h2 id="chatTitle">Questions and answers</h2><button class="chat-x" id="chatX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="chat-log" id="chatLog"></div>
+  <p class="sr" id="chatLive" aria-live="polite"></p>
+</section>
 
 <script>
 /* ---------- EDIT HERE ---------- */
@@ -415,6 +439,23 @@ const WHATSAPP = "917417579983"; // country code + number
 
 // Add only real reviews. Example: { text: "Review here", name: "Person's name" },
 const REVIEWS = [
+];
+
+// Questions in the chat box. "link" is optional: [button text, web address]. Use "wa:..." to open WhatsApp with that message.
+const COURSE = "https://iceenglish.vercel.app";
+const FAQS = [
+  { q: "What do I get for ₹499?", a: "The full Hindi to English Speaking Course: 4 levels, 61 video lessons, 12 eBooks and 5 bonuses.", link: ["See the course", COURSE] },
+  { q: "I don't know any English. Can I join?", a: "Yes. Level 1 starts with English sounds, the alphabet and basic sentences. You only need to know Hindi." },
+  { q: "How do I join?", a: "Open the course website, tap the join button and pay online. Use the right Gmail, because your access comes there.", link: ["Join the course", COURSE] },
+  { q: "When and where will it open?", a: "You get access on your Gmail within 6 hours of payment. The course opens on Google Drive, on a phone or a laptop." },
+  { q: "Are there live classes?", a: "No live classes. These are video lessons, so you can learn at your own time." },
+  { q: "Which 12 eBooks will I get?", a: "Vocabulary, English Vocabulary, Verbs, Most Mispronounced Words, International Idioms and Phrases, Indian Idioms, Synonyms and Antonyms, Silent Words, Daily Use Sentences, English Conversation, Tongue Twisters and Emojis Vocabulary." },
+  { q: "What are the 5 bonuses?", a: "Job Interview Masterclass, 500 Daily Sentences, Pronunciation Drill Pack, easy Grammar, and a 30-Day Speaking Challenge." },
+  { q: "Can I get a refund?", a: "Yes. Ask within 3 days of getting access and you get all your money back. After 3 days there is no refund." },
+  { q: "When will the Master AI course start?", a: "The date is not fixed yet. Send me a message and I will tell you when it starts.", link: ["Tell me when it starts", "wa:Hi Ashiq, please tell me when the Master AI course starts."] },
+  { q: "How do I get a website made?", a: "Tell me three things: what you do, what you want to show, and a website you like.", link: ["Get your website", "wa:Hi Ashiq, I need a website."] },
+  { q: "What AI content do you make?", a: "Videos, slides and posts for your social pages.", link: ["Ask about content", "wa:Hi Ashiq, I need AI content."] },
+  { q: "My question is not here", a: "No problem. Send it to me on WhatsApp.", link: ["Open WhatsApp", "wa:Hi Ashiq, I have a question."] },
 ];
 
 /* ---------- END EDIT ---------- */
@@ -435,6 +476,71 @@ menu.onclick = () => setMenu(!nav.classList.contains("open"));
 nav.onclick = e => { if (e.target.closest("a")) setMenu(false); };
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); menu.focus(); }
+});
+
+// Questions chat box: dots first, then the answer types itself
+const chat = $("chat"), chatBtn = $("chatBtn"), chatLog = $("chatLog");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(done => setTimeout(done, calm ? 0 : ms));
+const bubble = (cls, text = "") => {
+  const el = document.createElement("div");
+  el.className = "msg " + cls; el.textContent = text;
+  chatLog.append(el); return el;
+};
+const toEnd = () => { chatLog.scrollTop = chatLog.scrollHeight; };
+async function say(text, link) {
+  const el = bubble("dots"); el.innerHTML = "<i></i><i></i><i></i>"; el.setAttribute("aria-hidden", "true");
+  toEnd(); await wait(650);
+  el.className = "msg typing"; el.textContent = "";
+  const pause = Math.min(28, 2600 / text.length);
+  const start = performance.now();
+  for (let n = 0; n < text.length && !calm;) {
+    await wait(pause);
+    n = Math.max(n + 1, Math.floor((performance.now() - start) / pause));
+    el.textContent = text.slice(0, n); toEnd();
+  }
+  el.className = "msg"; el.textContent = text; el.removeAttribute("aria-hidden");
+  $("chatLive").textContent = text;
+  if (link) {
+    const a = document.createElement("a");
+    a.textContent = link[0]; a.target = "_blank"; a.rel = "noopener";
+    a.href = link[1].startsWith("wa:") ? waLink(link[1].slice(3)) : link[1];
+    el.append(a);
+  }
+  return el;
+}
+let left = FAQS.slice();
+function showAsks(focus) {
+  if (!left.length) left = FAQS.slice();
+  const box = document.createElement("div"); box.className = "asks";
+  left.forEach(f => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = f.q;
+    b.onclick = async () => {
+      box.remove(); left = left.filter(x => x !== f); chatLog.tabIndex = -1; chatLog.focus({ preventScroll: true });
+      const mine = bubble("me", f.q);
+      await say(f.a, f.link);
+      showAsks(!chat.hidden && chatLog === document.activeElement);
+      chatLog.scrollTo({ top: mine.offsetTop - chatLog.offsetTop - 12, behavior: calm ? "auto" : "smooth" });
+    };
+    box.append(b);
+  });
+  chatLog.append(box);
+  if (focus) box.firstChild.focus({ preventScroll: true });
+}
+let started = false;
+const setChat = async open => {
+  chat.hidden = !open; chatBtn.setAttribute("aria-expanded", open);
+  if (!open) return;
+  $("chatX").focus({ preventScroll: true });
+  if (started) return;
+  started = true;
+  await say("Hi! Tap a question and I will answer it here.");
+  showAsks(); chatLog.scrollTop = 0;
+};
+chatBtn.onclick = () => setChat(chat.hidden);
+$("chatX").onclick = () => { setChat(false); chatBtn.focus(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !chat.hidden) { setChat(false); chatBtn.focus(); }
 });
 
 // Reviews
